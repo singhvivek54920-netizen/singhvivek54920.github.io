@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Journey into Space</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background: #000;
+            font-family: 'Arial', sans-serif;
+        }
+        canvas {
+            display: block;
+        }
+        #loginContainer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            background: rgba(0, 0, 0, 0.3);
+            transition: opacity 0.1s linear;
+        }
+        .login-box {
+            background: rgba(10, 10, 30, 0.9);
+            border: 2px solid rgba(0, 150, 255, 0.5);
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 0 30px rgba(0, 150, 255, 0.3);
+            text-align: center;
+            min-width: 300px;
+        }
+        .login-box h1 {
+            color: #00d4ff;
+            margin-bottom: 30px;
+            text-shadow: 0 0 10px rgba(0, 212, 255, 0.8);
+        }
+        .login-box input {
+            width: 100%;
+            padding: 12px;
+            margin: 15px 0;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(0, 150, 255, 0.5);
+            color: #fff;
+            border-radius: 5px;
+            font-size: 16px;
+            box-sizing: border-box;
+        }
+        .login-box input::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+        .login-box button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 20px;
+            background: linear-gradient(135deg, #0080ff, #00d4ff);
+            color: #000;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        .login-box button:hover {
+            box-shadow: 0 0 20px rgba(0, 150, 255, 0.8);
+            transform: scale(1.05);
+        }
+        #catContainer {
+            position: fixed;
+            bottom: 50px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 50;
+        }
+        #catCanvas {
+            display: block;
+        }
+        #contactUs {
+            position: fixed;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            text-align: center;
+            color: #00d4ff;
+            font-size: 14px;
+            z-index: 60;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 10px;
+            border-radius: 10px;
+            border: 1px solid rgba(0, 150, 255, 0.5);
+        }
+        #contactUs a {
+            color: #00d4ff;
+            text-decoration: none;
+            margin: 0 10px;
+            display: inline-flex;
+            align-items: center;
+        }
+        #contactUs a:hover {
+            text-decoration: underline;
+        }
+        #contactUs svg {
+            width: 20px;
+            height: 20px;
+            margin-right: 5px;
+        }
+        @media (max-width: 768px) {
+            #contactUs {
+                font-size: 12px;
+                padding: 5px;
+            }
+            #contactUs a {
+                display: block;
+                margin: 5px 0;
+            }
+            #contactUs svg {
+                width: 16px;
+                height: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="starfield"></canvas>
+    <div id="loginContainer">
+        <div class="login-box">
+            <h1>🚀 SPACE EXPLORER</h1>
+            <input type="text" id="passwordInput" placeholder="Enter Password">
+            <button onclick="login()">LAUNCH</button>
+        </div>
+    </div>
+    <div id="catContainer">
+        <canvas id="catCanvas" width="200" height="150"></canvas>
+    </div>
+    <div id="contactUs">
+        <p>Made by Vivek Singh Tomar</p>
+        <a href="mailto:singhvivek54920@gmail.com">📧 Email: singhvivek54920@gmail.com</a>
+        <a href="https://www.instagram.com/_viveksinghtomar" target="_blank">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z" fill="currentColor"/>
+            </svg>
+            Instagram
+        </a>
+    </div>
+    <script>
+        const canvas = document.getElementById('starfield');
+        const ctx = canvas.getContext('2d');
+        let stars = [];
+        const numStars = 300;
+        const focalLength = 300;
+        let mouseX = 0;
+        let mouseY = 0;
+
+        let earthImg = new Image();
+        earthImg.src = 'Untitled.png';
+        let planet2Img = new Image();
+        planet2Img.src = 'planets  (1).png';
+        let planet3Img = new Image();
+        planet3Img.src = 'planets  (2).png';
+        let planet4Img = new Image();
+        planet4Img.src = 'planets  (3).png';
+        let planet5Img = new Image();
+        planet5Img.src = 'planets  (4).png';
+        let planet6Img = new Image();
+        planet6Img.src = 'planets  (5).png';
+        let planet7Img = new Image();
+        planet7Img.src = 'planets  (6).png';
+        
+        let moonImg = new Image();
+        moonImg.src = 'moon.png';
+        let satelliteImg = new Image();
+        satelliteImg.src = 'satellite.png';
+        let meme1Img = new Image();
+        meme1Img.src = 'memes (1).png';
+        let meme2Img = new Image();
+        meme2Img.src = 'memes (2).png';
+        let meme3Img = new Image();
+        meme3Img.src = 'memes (3).png';
+        let meme4Img = new Image();
+        meme4Img.src = 'memes (4).png';
+        
+        let earthScale = 0.1;
+        let spaceObjects = [];
+        const memeImages = [meme1Img, meme2Img, meme3Img, meme4Img];
+        
+        let planets = [earthImg, planet2Img, planet3Img, planet4Img, planet5Img, planet6Img, planet7Img];
+        let currentPlanetIndex = 0;
+        let currentPlanet = planets[0];
+        
+        class ExplosionParticle {
+            constructor(x, y) {
+                this.x = x;
+                this.y = y;
+                this.vx = (Math.random() - 0.5) * 15;
+                this.vy = (Math.random() - 0.5) * 15 - 5;
+                this.life = 1;
+                this.maxLife = 1;
+                this.size = Math.random() * 20 + 10;
+                this.rotation = Math.random() * Math.PI * 2;
+                this.rotationSpeed = (Math.random() - 0.5) * 0.3;
+            }
+            
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+                this.vy += 0.3; // gravity
+                this.life -= 0.008;
+                this.rotation += this.rotationSpeed;
+            }
+            
+            draw(ctx) {
+                ctx.save();
+                ctx.globalAlpha = this.life;
+                ctx.translate(this.x, this.y);
+                ctx.rotate(this.rotation);
+                ctx.fillStyle = `hsl(${Math.random() * 60 + 10}, 100%, ${50 + Math.random() * 20}%)`;
+                ctx.fillRect(-this.size / 2, -this.size / 2, this.size, this.size);
+                ctx.restore();
+            }
+        }
+
+        class SpaceObject {
+            constructor(img, x, y, z, speed) {
+                this.img = img;
+                this.x = x;
+                this.y = y;
+                this.z = z;
+                this.speed = speed;
+            }
+
+            update() {
+                this.z -= this.speed;
+                if (this.z <= 50) {
+                    this.z = 1000;
+                    this.x = (Math.random() - 0.5) * 2000;
+                    this.y = (Math.random() - 0.5) * 2000;
+                }
+            }
+
+            draw() {
+                const x = (this.x / this.z) * focalLength + canvas.width / 2;
+                const y = (this.y / this.z) * focalLength + canvas.height / 2;
+                const size = (1 - this.z / 1000) * 200;
+                if (x > -size && x < canvas.width + size && y > -size && y < canvas.height + size) {
+                    ctx.drawImage(this.img, x - size / 2, y - size / 2, size, size);
+                }
+            }
+        }
+
+        class Star {
+            constructor() {
+                this.reset();
+                this.trail = [];
+                this.maxTrailLength = 15;
+            }
+
+            reset() {
+                this.x = (Math.random() - 0.5) * 2000;
+                this.y = (Math.random() - 0.5) * 2000;
+                this.z = Math.random() * 1000 + 100;
+                this.speed = Math.random() * 3 + 1;
+                this.trail = [];
+            }
+
+            update() {
+                // Calculate direction based on mouse position
+                const centerX = mouseX - canvas.width / 2;
+                const centerY = mouseY - canvas.height / 2;
+                const dist = Math.sqrt(centerX * centerX + centerY * centerY);
+                
+                if (dist > 0) {
+                    const dirX = centerX / dist;
+                    const dirY = centerY / dist;
+                    
+                    // Move in the direction of the mouse, but always towards screen (z decreasing)
+                    this.x += dirX * this.speed * 2;
+                    this.y += dirY * this.speed * 2;
+                }
+                
+                this.z -= this.speed;
+                
+                // Add current position to trail
+                const screenX = (this.x / this.z) * focalLength + canvas.width / 2;
+                const screenY = (this.y / this.z) * focalLength + canvas.height / 2;
+                this.trail.push({ x: screenX, y: screenY, z: this.z });
+                
+                if (this.trail.length > this.maxTrailLength) {
+                    this.trail.shift();
+                }
+                
+                if (this.z <= 0) {
+                    this.reset();
+                }
+            }
+
+            draw() {
+                // Draw trail
+                for (let i = 0; i < this.trail.length; i++) {
+                    const opacity = (i / this.trail.length) * 0.8;
+                    ctx.fillStyle = `rgba(255, 255, 255, ${opacity})`;
+                    const size = Math.max(0.5, (i / this.trail.length) * 2);
+                    ctx.fillRect(this.trail[i].x - size / 2, this.trail[i].y - size / 2, size, size);
+                }
+                
+                // Draw head (brighter)
+                if (this.trail.length > 0) {
+                    const head = this.trail[this.trail.length - 1];
+                    const x = head.x;
+                    const y = head.y;
+                    const size = 3;
+                    ctx.fillStyle = '#00d4ff';
+                    ctx.fillRect(x - size / 2, y - size / 2, size, size);
+                }
+            }
+        }
+
+        function init() {
+            resizeCanvas();
+            mouseX = canvas.width / 2;
+            mouseY = canvas.height / 2;
+            for (let i = 0; i < numStars; i++) {
+                stars.push(new Star());
+            }
+            spaceObjects.push(new SpaceObject(moonImg, 500, 200, 800, 2));
+            spaceObjects.push(new SpaceObject(satelliteImg, -300, -100, 600, 1.5));
+            
+            // Add random memes
+            for (let i = 0; i < 5; i++) {
+                const randomMeme = memeImages[Math.floor(Math.random() * memeImages.length)];
+                const randomX = (Math.random() - 0.5) * 2000;
+                const randomY = (Math.random() - 0.5) * 2000;
+                const randomZ = Math.random() * 800 + 200;
+                const randomSpeed = Math.random() * 2.5 + 1;
+                spaceObjects.push(new SpaceObject(randomMeme, randomX, randomY, randomZ, randomSpeed));
+            }
+            animate();
+        }
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Handle planet destruction
+            if (planetDestroying) {
+                destructionProgress += 0.35;
+                
+                // Create explosion particles in waves
+                if (destructionProgress < 250) {
+                    const waveIntensity = Math.sin(destructionProgress / 50) * 0.5 + 0.5;
+                    const particlesPerFrame = Math.floor((5 + waveIntensity * 10));
+                    for (let i = 0; i < particlesPerFrame; i++) {
+                        const angle = (Math.random() * Math.PI * 2);
+                        const distance = Math.random() * 150 + 50;
+                        const x = canvas.width / 2 + Math.cos(angle) * distance;
+                        const y = canvas.height / 2 + Math.sin(angle) * distance;
+                        destructionParticles.push(new ExplosionParticle(x, y));
+                    }
+                }
+                
+                // Draw planet with distortion effect during destruction
+                if (destructionProgress < 300) {
+                    if (currentPlanet.complete && currentPlanet.naturalWidth > 0) {
+                        const planetWidth = currentPlanet.naturalWidth * earthScale;
+                        const planetHeight = currentPlanet.naturalHeight * earthScale;
+                        const destructionAlpha = 1 - (destructionProgress / 300);
+                        ctx.globalAlpha = destructionAlpha;
+                        
+                        // Add intense shake effect
+                        const shake = (300 - destructionProgress) / 15;
+                        const shakeX = (Math.random() - 0.5) * shake * 2;
+                        const shakeY = (Math.random() - 0.5) * shake * 2;
+                        
+                        ctx.drawImage(currentPlanet, 
+                            canvas.width / 2 - planetWidth / 2 + shakeX, 
+                            canvas.height / 2 - planetHeight / 2 + shakeY, 
+                            planetWidth, 
+                            planetHeight);
+                        ctx.globalAlpha = 1;
+                        
+                        // Draw explosion flash with multiple waves
+                        const flashIntensity = Math.max(0, 1 - (destructionProgress / 100));
+                        ctx.fillStyle = `rgba(255, 200, 0, ${flashIntensity * 0.8})`;
+                        ctx.beginPath();
+                        ctx.arc(canvas.width / 2, canvas.height / 2, Math.max(planetWidth, planetHeight) / 2 + 50, 0, Math.PI * 2);
+                        ctx.fill();
+                        
+                        // Secondary orange flash
+                        ctx.fillStyle = `rgba(255, 100, 0, ${flashIntensity * 0.5})`;
+                        ctx.beginPath();
+                        ctx.arc(canvas.width / 2, canvas.height / 2, Math.max(planetWidth, planetHeight) / 2 + 100, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                } else {
+                    // Change to random new planet
+                    const randomIndex = Math.floor(Math.random() * planets.length);
+                    currentPlanetIndex = randomIndex;
+                    currentPlanet = planets[currentPlanetIndex];
+                    earthScale = 0.1;
+                    planetDestroying = false;
+                    destructionParticles = [];
+                    
+                    // Show login screen again
+                    document.getElementById('loginContainer').style.display = 'flex';
+                }
+            } else {
+                // Normal planet drawing
+                earthScale += 0.0005;
+                if (earthScale > 1.5) earthScale = 0.1;
+                
+                // Draw current planet
+                if (currentPlanet.complete && currentPlanet.naturalWidth > 0) {
+                    const planetWidth = currentPlanet.naturalWidth * earthScale;
+                    const planetHeight = currentPlanet.naturalHeight * earthScale;
+                    ctx.drawImage(currentPlanet, canvas.width / 2 - planetWidth / 2, canvas.height / 2 - planetHeight / 2, planetWidth, planetHeight);
+                }
+            }
+            
+            // Draw explosion particles
+            destructionParticles.forEach(particle => {
+                particle.update();
+                particle.draw(ctx);
+            });
+            destructionParticles = destructionParticles.filter(p => p.life > 0);
+            
+            // Draw space objects
+            spaceObjects.forEach(obj => {
+                obj.update();
+                obj.draw();
+            });
+            
+            // Draw stars
+            stars.forEach(star => {
+                star.update();
+                star.draw();
+            });
+            
+            // Spaceship glass effect
+            const gradient = ctx.createRadialGradient(canvas.width / 2, canvas.height / 2, 0, canvas.width / 2, canvas.height / 2, Math.max(canvas.width, canvas.height) / 2);
+            gradient.addColorStop(0, 'rgba(0, 100, 200, 0.1)');
+            gradient.addColorStop(1, 'rgba(0, 0, 0, 0.3)');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            requestAnimationFrame(animate);
+        }        
+
+        window.addEventListener('resize', resizeCanvas);
+        window.addEventListener('mousemove', (e) => {
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+        });
+
+        window.addEventListener('wheel', (e) => {
+            e.preventDefault();
+            if (e.deltaY < 0) {
+                // Scroll forward/up - next planet
+                currentPlanetIndex = (currentPlanetIndex + 1) % planets.length;
+            } else {
+                // Scroll backward/down - previous planet
+                currentPlanetIndex = (currentPlanetIndex - 1 + planets.length) % planets.length;
+            }
+            currentPlanet = planets[currentPlanetIndex];
+            earthScale = 0.1;
+        }, { passive: false });
+
+        let isLoggedIn = false;
+        let catImg = new Image();
+        catImg.src = 'cat.png';
+        let catEyesOpen = true;
+        let typingTimeout;
+        let loginEaten = false;
+        let tongueExtension = 0;
+        let showThumbsUp = false;
+        let tongueEatingProgress = 0;
+        let catCrying = false;
+        let planetDestroying = false;
+        let destructionProgress = 0;
+        let destructionParticles = [];
+
+        function login() {
+            const password = document.getElementById('passwordInput').value;
+            if (password === '1234') {
+                // Correct password
+                catCrying = false;
+                loginEaten = true;
+                tongueEatingProgress = 0;
+                document.getElementById('passwordInput').value = '';
+            } else if (password.length > 0) {
+                // Wrong password - destroy planet
+                catCrying = true;
+                planetDestroying = true;
+                destructionProgress = 0;
+                destructionParticles = [];
+                document.getElementById('loginContainer').style.display = 'none';
+                document.getElementById('passwordInput').value = '';
+                
+                // Show try again popup
+                const tryAgainDiv = document.createElement('div');
+                tryAgainDiv.style.cssText = `
+                    position: fixed;
+                    top: 50%;
+                    left: 50%;
+                    transform: translate(-50%, -50%);
+                    background: rgba(200, 50, 50, 0.95);
+                    border: 2px solid rgba(255, 100, 100, 0.8);
+                    color: #fff;
+                    padding: 30px;
+                    font-size: 24px;
+                    font-weight: bold;
+                    text-align: center;
+                    border-radius: 10px;
+                    z-index: 101;
+                    animation: popupFadeInOut 2s ease-out;
+                `;
+                tryAgainDiv.innerText = '❌ Wrong Password! Try Again';
+                const style = document.createElement('style');
+                style.innerText = `@keyframes popupFadeInOut {
+                    0% { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
+                    50% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+                    100% { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
+                }`;
+                if (!document.getElementById('popupStyle')) {
+                    style.id = 'popupStyle';
+                    document.head.appendChild(style);
+                }
+                document.body.appendChild(tryAgainDiv);
+                setTimeout(() => tryAgainDiv.remove(), 2000);
+            }
+        }
+
+        document.getElementById('passwordInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                login();
+            }
+        });
+
+        document.getElementById('passwordInput').addEventListener('keydown', () => {
+            catEyesOpen = false;
+            if (document.getElementById('passwordInput').value === '1234') {
+                catCrying = false;
+                planetDestroying = false;
+            }
+            clearTimeout(typingTimeout);
+            typingTimeout = setTimeout(() => {
+                catEyesOpen = true;
+            }, 500);
+        });
+
+        function drawCat() {
+            const catCanvas = document.getElementById('catCanvas');
+            const catCtx = catCanvas.getContext('2d');
+
+            catCtx.clearRect(0, 0, catCanvas.width, catCanvas.height);
+
+            // Animate login eating
+            if (loginEaten && tongueEatingProgress < 100) {
+                tongueEatingProgress += 2;
+                if (tongueEatingProgress >= 80) {
+                    document.getElementById('loginContainer').style.opacity = Math.max(0, 1 - (tongueEatingProgress - 80) / 20);
+                }
+                if (tongueEatingProgress === 100) {
+                    showThumbsUp = true;
+                    catCrying = false;
+                    isLoggedIn = true;
+                    document.getElementById('loginContainer').style.display = 'none';
+                    setTimeout(() => {
+                        const msgDiv = document.createElement('div');
+                        msgDiv.style.cssText = `
+                            position: fixed;
+                            top: 50%;
+                            left: 50%;
+                            transform: translate(-50%, -50%);
+                            background: rgba(10, 10, 30, 0.95);
+                            border: 2px solid rgba(0, 212, 255, 0.8);
+                            color: #00d4ff;
+                            padding: 40px;
+                            font-size: 28px;
+                            font-weight: bold;
+                            text-align: center;
+                            border-radius: 10px;
+                            z-index: 101;
+                            text-shadow: 0 0 10px rgba(0, 212, 255, 0.8);
+                            animation: popupFadeIn 0.5s ease-out;
+                        `;
+                        msgDiv.innerText = '✨ Thanks Enjoy !! ✨';
+                        const style = document.createElement('style');
+                        style.innerText = `@keyframes popupFadeIn {
+                            from { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
+                            to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+                        }`;
+                        document.head.appendChild(style);
+                        document.body.appendChild(msgDiv);
+                        setTimeout(() => msgDiv.remove(), 3000);
+                    }, 500);
+                }
+            }
+
+            // Draw cat image if available
+            if (catImg.complete && catImg.naturalWidth > 0) {
+                catCtx.drawImage(catImg, 0, 0, catCanvas.width, catCanvas.height);
+            }
+
+            // Draw cat body (simple fallback)
+            catCtx.fillStyle = '#ff9900';
+            catCtx.beginPath();
+            catCtx.ellipse(100, 100, 50, 60, 0, 0, Math.PI * 2);
+            catCtx.fill();
+
+            // Draw head
+            catCtx.beginPath();
+            catCtx.arc(100, 50, 35, 0, Math.PI * 2);
+            catCtx.fill();
+
+            // Draw ears
+            catCtx.fillStyle = '#ff9900';
+            catCtx.beginPath();
+            catCtx.moveTo(75, 25);
+            catCtx.lineTo(70, 0);
+            catCtx.lineTo(80, 20);
+            catCtx.fill();
+
+            catCtx.beginPath();
+            catCtx.moveTo(125, 25);
+            catCtx.lineTo(130, 0);
+            catCtx.lineTo(120, 20);
+            catCtx.fill();
+
+            // Draw eyes
+            if (showThumbsUp) {
+                // Happy closed eyes
+                catCtx.strokeStyle = '#000';
+                catCtx.lineWidth = 3;
+                catCtx.beginPath();
+                catCtx.arc(90, 45, 5, 0, Math.PI);
+                catCtx.stroke();
+                catCtx.beginPath();
+                catCtx.arc(110, 45, 5, 0, Math.PI);
+                catCtx.stroke();
+            } else if (catCrying) {
+                // Sad/crying eyes
+                catCtx.strokeStyle = '#000';
+                catCtx.lineWidth = 3;
+                catCtx.beginPath();
+                catCtx.arc(90, 45, 5, Math.PI, 0);
+                catCtx.stroke();
+                catCtx.beginPath();
+                catCtx.arc(110, 45, 5, Math.PI, 0);
+                catCtx.stroke();
+                
+                // Draw tears
+                catCtx.fillStyle = '#66ccff';
+                catCtx.beginPath();
+                catCtx.arc(90, 58, 2, 0, Math.PI * 2);
+                catCtx.fill();
+                catCtx.beginPath();
+                catCtx.arc(110, 58, 2, 0, Math.PI * 2);
+                catCtx.fill();
+                
+                // Tear lines
+                catCtx.strokeStyle = '#66ccff';
+                catCtx.lineWidth = 1;
+                catCtx.beginPath();
+                catCtx.moveTo(90, 50);
+                catCtx.lineTo(90, 56);
+                catCtx.stroke();
+                catCtx.beginPath();
+                catCtx.moveTo(110, 50);
+                catCtx.lineTo(110, 56);
+                catCtx.stroke();
+            } else if (catEyesOpen) {
+                // Open eyes
+                catCtx.fillStyle = '#000';
+                catCtx.beginPath();
+                catCtx.arc(90, 45, 5, 0, Math.PI * 2);
+                catCtx.fill();
+                catCtx.beginPath();
+                catCtx.arc(110, 45, 5, 0, Math.PI * 2);
+                catCtx.fill();
+
+                // Eye shine
+                catCtx.fillStyle = '#fff';
+                catCtx.beginPath();
+                catCtx.arc(91, 44, 2, 0, Math.PI * 2);
+                catCtx.fill();
+                catCtx.beginPath();
+                catCtx.arc(111, 44, 2, 0, Math.PI * 2);
+                catCtx.fill();
+            } else {
+                // Closed eyes (curved lines)
+                catCtx.strokeStyle = '#000';
+                catCtx.lineWidth = 3;
+                catCtx.beginPath();
+                catCtx.arc(90, 45, 5, 0, Math.PI);
+                catCtx.stroke();
+                catCtx.beginPath();
+                catCtx.arc(110, 45, 5, 0, Math.PI);
+                catCtx.stroke();
+            }
+
+            // Draw nose
+            catCtx.fillStyle = '#ff69b4';
+            catCtx.beginPath();
+            catCtx.moveTo(100, 50);
+            catCtx.lineTo(97, 58);
+            catCtx.lineTo(103, 58);
+            catCtx.fill();
+
+            // Draw mouth
+            catCtx.strokeStyle = '#000';
+            catCtx.lineWidth = 2;
+            catCtx.beginPath();
+            if (loginEaten && tongueEatingProgress > 0) {
+                // Draw tongue extending
+                tongueExtension = (tongueEatingProgress / 100) * 40;
+                catCtx.moveTo(95, 65);
+                catCtx.bezierCurveTo(95, 75 + tongueExtension, 105, 75 + tongueExtension, 105, 65);
+                catCtx.fillStyle = '#ff69b4';
+                catCtx.fill();
+                catCtx.stroke();
+            } else if (catCrying) {
+                // Sad mouth when crying
+                catCtx.arc(100, 70, 10, 0, Math.PI);
+                catCtx.stroke();
+            } else {
+                // Normal happy mouth
+                catCtx.arc(100, 60, 10, 0, Math.PI);
+                catCtx.stroke();
+            }
+
+            // Draw thumbs up when animation complete
+            if (showThumbsUp) {
+                // Thumb
+                catCtx.fillStyle = '#ff9900';
+                catCtx.beginPath();
+                catCtx.arc(130, 70, 8, 0, Math.PI * 2);
+                catCtx.fill();
+                
+                // Fist/hand outline
+                catCtx.strokeStyle = '#000';
+                catCtx.lineWidth = 2;
+                catCtx.beginPath();
+                catCtx.moveTo(125, 90);
+                catCtx.lineTo(135, 90);
+                catCtx.lineTo(135, 70);
+                catCtx.lineTo(125, 70);
+                catCtx.closePath();
+                catCtx.stroke();
+            }
+        }
+
+        let animateCat = () => {
+            drawCat();
+            requestAnimationFrame(animateCat);
+        };
+        animateCat();
+
+        init();
+    </script>
+</body>
+</html>
